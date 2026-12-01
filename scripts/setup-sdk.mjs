@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 const sha = '39ae8e6192cf43273aaaf2de4169dfa9f7216e28';
-const upstream = resolve(process.argv[2] ?? '../../upstream/mcp-typescript-sdk');
+if (process.argv.length !== 3) throw Error('Pass the path to the pinned SDK checkout');
+const upstream = resolve(process.argv[2]);
 const git = (...args) => execFileSync('git', ['-C', upstream, ...args], { encoding: 'utf8' }).trim();
 if (git('rev-parse', 'HEAD') !== sha || git('remote', 'get-url', 'origin') !== 'https://github.com/modelcontextprotocol/typescript-sdk.git') throw Error('SDK identity mismatch');
 // Read Git blobs, never copy uncommitted working-tree files. Dependencies stay disposable.
@@ -21,7 +22,7 @@ for (const name of ['core', 'core-internal', 'client', 'server']) {
   if (name === 'core-internal') Object.assign(exports, { './public': './src/exports/public/index.ts', './types': './src/exports/types/index.ts', './validators/ajv': './src/validators/ajvProvider.ts', './validators/cfWorker': './src/validators/cfWorkerProvider.ts', './ext/skills': './src/ext/skills/index.ts' });
   if (name === 'server' || name === 'client') exports['./_shims'] = './src/shimsNode.ts';
   writeFileSync(resolve(dest, 'package.json'), JSON.stringify({ name: pkg.name, version: pkg.version, license: pkg.license, type: 'module', exports }, null, 2));
-  writeFileSync(resolve(dest, 'LICENSE'), git('show', `${sha}:LICENSE`));
+  writeFileSync(resolve(dest, 'LICENSE'), execFileSync('git', ['-C', upstream, 'show', `${sha}:LICENSE`]));
 }
 writeFileSync('node_modules/sdk-source.json', JSON.stringify({ sha, upstream }, null, 2));
 console.log(`Provisioned exact SDK Git blobs: ${sha}`);
