@@ -1,0 +1,1 @@
+{"tools":[{"name":"echo","inputSchema":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"],"additionalProperties":false}},{"name":"calculate","inputSchema":{"type":"object","properties":{"amount":{"type":"number"}},"required":["amount"],"additionalProperties":false}}]}
